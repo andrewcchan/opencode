@@ -1305,7 +1305,7 @@ export namespace Config {
         const loadInstanceState = Effect.fnUntraced(function* (ctx: InstanceContext) {
           const auth = yield* authSvc.all().pipe(Effect.orDie)
 
-          let result: Info = {}
+          let result: Info = yield* getGlobal()
           for (const [key, value] of Object.entries(auth)) {
             if (value.type === "wellknown") {
               const url = key.replace(/\/+$/, "")
@@ -1328,8 +1328,6 @@ export namespace Config {
               log.debug("loaded remote config from well-known", { url })
             }
           }
-
-          result = mergeConfigConcatArrays(result, yield* getGlobal())
 
           if (Flag.OPENCODE_CONFIG) {
             result = mergeConfigConcatArrays(result, yield* loadFile(Flag.OPENCODE_CONFIG))
