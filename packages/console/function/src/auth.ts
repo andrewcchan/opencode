@@ -6,6 +6,7 @@ import { createSubjects } from "@openauthjs/openauth/subject"
 import { THEME_OPENAUTH } from "@openauthjs/openauth/ui/theme"
 import { GithubProvider } from "@openauthjs/openauth/provider/github"
 import { GoogleOidcProvider } from "@openauthjs/openauth/provider/google"
+import { OidcProvider } from "@openauthjs/openauth/provider/oidc"
 import { CloudflareStorage } from "@openauthjs/openauth/storage/cloudflare"
 import { Account } from "@opencode-ai/console-core/account.js"
 import { Workspace } from "@opencode-ai/console-core/workspace.js"
@@ -50,6 +51,11 @@ export default {
         }),
         google: GoogleOidcProvider({
           clientID: Resource.GOOGLE_CLIENT_ID.value,
+          scopes: ["openid", "email"],
+        }),
+        oidc: OidcProvider({
+          clientID: Resource.OIDC_CLIENT_ID.value,
+          issuer: Resource.OIDC_ISSUER.value,
           scopes: ["openid", "email"],
         }),
         //        email: CodeProvider({
@@ -130,6 +136,9 @@ export default {
           email = primaryEmail.email
         } else if (response.provider === "google") {
           if (!response.id.email_verified) throw new Error("Google email not verified")
+          subject = response.id.sub as string
+          email = response.id.email as string
+        } else if (response.provider === "oidc") {
           subject = response.id.sub as string
           email = response.id.email as string
         } else throw new Error("Unsupported provider")
